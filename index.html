@@ -155,7 +155,10 @@ body.at-home #game { visibility: hidden; }
 .chips.small { flex-wrap: wrap; }
 .chips.small .chip { flex: 1 1 54px; padding: 8px 4px; }
 .chips.small .chip b { font-size: 20px; }
-@media (max-width: 480px) { .chips.small .chip { flex: 1 1 calc(25% - 8px); } }
+#tchips .chip[data-t="0"] { flex: 1 1 100%; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+#tchips .chip[data-t="0"] b { display: inline; }
+#tchips .chip:not([data-t="0"]) { flex: 1 1 0; min-width: 0; }
+@media (max-width: 480px) { #tchips .chip:not([data-t="0"]) { flex: 1 1 calc(33% - 8px); } }
 .lvpick { display: block; width: 100%; padding: 8px 0 14px; color: var(--ink-2); font-size: 15px; }
 .lvpick .sel { display: inline-block; margin-left: 10px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.7); color: var(--ink); font-size: 13px; font-weight: 600; box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(160,90,130,.12); vertical-align: 4px; }
 .panel.wide { width: min(100%, 520px); }
@@ -206,7 +209,7 @@ body.at-home #game { visibility: hidden; }
     </div>
     <p class="label">图案种类</p>
     <div class="chips small" id="tchips">
-      <button class="chip" data-t="0"><b>自动</b><span>随关卡</span></button>
+      <button class="chip" data-t="0"><b>自动</b><span>随关卡逐渐变多</span></button>
       <button class="chip" data-t="8"><b>8</b><span>种</span></button>
       <button class="chip" data-t="10"><b>10</b><span>种</span></button>
       <button class="chip" data-t="12"><b>12</b><span>种</span></button>
@@ -766,7 +769,7 @@ window.addEventListener('orientationchange', () => setTimeout(() => layout(true)
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ---------- auto update: compare with version.json on the server, bypassing cache ---------- */
-const BUILD = '1214-2216';
+const BUILD = '1214-2218';
 (function verLabel() { const r = $('rules'); if (r) r.insertAdjacentHTML('beforeend', `<br><span style="opacity:.6">版本 ${BUILD}</span>`); })();
 function checkUpdate() {
   if (location.protocol === 'file:') return;
