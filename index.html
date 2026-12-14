@@ -223,7 +223,7 @@ body.at-home #game { visibility: hidden; }
       <button class="chip" data-s="sfx"><b>🔔</b><span>音效</span></button>
       <button class="chip" data-s="bgm"><b>🎵</b><span>背景音乐</span></button>
     </div>
-    <div class="rules">点最上面没被挡住的图块，它会落进底部槽位。<br>同样的三张凑齐就消掉，槽位塞满就输了。<br>每关都保证有解，道具每关各能用一次。<br>种类选“自动”时，第 1 关 6 种，之后逐关增加，第 9 关 16 种，第 10 关 17 种，第 12 关起用满 18 种。</div>
+    <div class="rules" id="rules">点最上面没被挡住的图块，它会落进底部槽位。<br>同样的三张凑齐就消掉，槽位塞满就输了。<br>每关都保证有解，道具每关各能用一次。<br>种类选“自动”时，第 1 关 6 种，之后逐关增加，第 9 关 16 种，第 10 关 17 种，第 12 关起用满 18 种。</div>
   </div>
 </div>
 
@@ -765,6 +765,17 @@ let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTime
 window.addEventListener('orientationchange', () => setTimeout(() => layout(true), 300));
 document.addEventListener('gesturestart', e => e.preventDefault());
 
+/* ---------- auto update: compare with version.json on the server, bypassing cache ---------- */
+const BUILD = '1214-2215';
+(function verLabel() { const r = $('rules'); if (r) r.insertAdjacentHTML('beforeend', `<br><span style="opacity:.6">版本 ${BUILD}</span>`); })();
+function checkUpdate() {
+  if (location.protocol === 'file:') return;
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
+    if (v && v.build && v.build !== BUILD && !S) location.replace(location.pathname + '?v=' + v.build);
+  }).catch(() => {});
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 showHome();
 window.__miao = { setT: t => { SAVE.T = t; }, genLevel, params, assignGroups, removalOrder, computeCoverers, state: () => S, newGame, onTap };
 </script>
