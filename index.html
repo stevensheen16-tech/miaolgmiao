@@ -508,7 +508,7 @@ function newGame(L, K) {
     el.addEventListener('pointerdown', e => { e.preventDefault(); onTap(t); });
     t.el = el; t.img = img; stage.appendChild(el);
   });
-  S = { L, K, tiles, slot: [], temp: [], tools: { out: 1, undo: 1, shuffle: 1 }, last: null, busy: 0, over: false, hasPile: tiles.some(t => t.pile) };
+  S = { L, K, baseK: K, tiles, slot: [], temp: [], tools: { out: 1, undo: 1, shuffle: 1 }, last: null, busy: 0, over: false, hasPile: tiles.some(t => t.pile) };
   const bar = $('slotBar'); bar.innerHTML = '';
   for (let i = 0; i < K; i++) { const c = document.createElement('div'); c.className = 'cell'; bar.appendChild(c); }
   $('tempRow').classList.remove('show');
@@ -600,7 +600,7 @@ function onTap(t) {
 
 function checkWin() {
   if (S.tiles.every(t => t.state === 'gone')) {
-    const K = S.K, next = Math.min(MAX_LEVEL, S.L + 1);
+    const K = S.baseK, next = Math.min(MAX_LEVEL, S.L + 1);
     SAVE.lv[K] = next; SAVE.best[K] = Math.max(SAVE.best[K] || 1, next); save();
     setTimeout(() => { SND.win(); }, 150);
     setTimeout(() => modal(`
@@ -700,7 +700,7 @@ function closeModal() { $('modal').classList.remove('show'); }
 $('panel').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act; closeModal();
-  if (act === 'next' || act === 'retry') newGame(SAVE.lv[S.K], S.K);
+  if (act === 'next' || act === 'retry') newGame(SAVE.lv[S.baseK], S.baseK);
   else if (act === 'home') showHome();
   else if (act === 'out') useOut();
   else if (act === 'undo') useUndo();
