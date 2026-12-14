@@ -223,7 +223,7 @@ body.at-home #game { visibility: hidden; }
       <button class="chip" data-s="sfx"><b>🔔</b><span>音效</span></button>
       <button class="chip" data-s="bgm"><b>🎵</b><span>背景音乐</span></button>
     </div>
-    <div class="rules" id="rules">点最上面没被挡住的图块，它会落进底部槽位。<br>同样的三张凑齐就消掉，槽位塞满就输了。<br>每关都保证有解，道具每关各能用一次。<br>种类选“自动”时，第 1 关 6 种，之后逐关增加，第 9 关 16 种，第 10 关 17 种，第 12 关起用满 18 种。</div>
+    <div class="rules" id="rules">点最上面没被挡住的图块，它会落进底部槽位。<br>同样的三张凑齐就消掉，槽位塞满就输了。<br>每关都保证有解，道具每关各能用一次。<br>种类选“自动”时，第 1 关 6 种，之后逐关增加，第 12 关起用满 18 种。</div>
   </div>
 </div>
 
@@ -265,7 +265,7 @@ function rng(seed) {
 function shuffle(a, R) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 /* ---------- level generation ---------- */
-const TYPE_STEPS = [6, 8, 9, 10, 11, 12, 13, 14, 16, 17, 17];
+const TYPE_STEPS = [6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const MAX_LEVEL = 99;
 function params(L, K) {
   const T = SAVE.T ? SAVE.T : (TYPE_STEPS[L - 1] || ALL_TYPES.length);
@@ -766,7 +766,7 @@ window.addEventListener('orientationchange', () => setTimeout(() => layout(true)
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ---------- auto update: compare with version.json on the server, bypassing cache ---------- */
-const BUILD = '1214-2215';
+const BUILD = '1214-2216';
 (function verLabel() { const r = $('rules'); if (r) r.insertAdjacentHTML('beforeend', `<br><span style="opacity:.6">版本 ${BUILD}</span>`); })();
 function checkUpdate() {
   if (location.protocol === 'file:') return;
