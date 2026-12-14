@@ -43,6 +43,9 @@ html.standalone #toast { top: calc(env(safe-area-inset-top) + 46px + 74px); }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 
 /* background orbs */
+/* iPadOS does not paint page content under the home-indicator area of home-screen apps; it fills it with the page color.
+   Fade the bottom of the page into that same color so there is no visible seam. */
+#bottomFade { position: fixed; left: 0; right: 0; bottom: 0; height: 90px; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(244,238,251,0), #F4EEFB 92%); }
 #bg { position: fixed; top: -15vh; bottom: -15vh; left: 0; right: 0; overflow: hidden; z-index: 0; pointer-events: none; }
 .orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .75; }
 .orb.a { width: 46vmax; height: 46vmax; left: -12vmax; top: -10vmax; background: #FFC7AE; }
@@ -180,6 +183,7 @@ body.at-home #game { visibility: hidden; }
 </head>
 <body>
 <div id="bg"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="orb d"></div></div>
+<div id="bottomFade"></div>
 
 <div id="game">
   <div id="top" class="glass">
@@ -773,7 +777,7 @@ window.addEventListener('orientationchange', () => setTimeout(() => layout(true)
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ---------- auto update: compare with version.json on the server, bypassing cache ---------- */
-const BUILD = '1214-2221';
+const BUILD = '1214-2226';
 (function verLabel() { const r = $('rules'); if (r) r.insertAdjacentHTML('beforeend', `<br><span style="opacity:.6">版本 ${BUILD}</span>`); })();
 function checkUpdate() {
   if (location.protocol === 'file:') return;
