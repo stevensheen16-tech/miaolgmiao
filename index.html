@@ -128,10 +128,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .btn { transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
 
 /* home */
-#home { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 24px; }
+#home { position: fixed; inset: 0; z-index: 10; display: flex; align-items: safe center; justify-content: center; padding: max(24px, env(safe-area-inset-top)) 20px 24px; overflow-y: auto; touch-action: pan-y; }
 #home.hide { display: none; }
 body.at-home #game { visibility: hidden; }
-#homeCard { width: min(100%, 460px); border-radius: 36px; padding: 34px 28px 28px; text-align: center; }
+#homeCard { margin: auto 0; width: min(100%, 460px); border-radius: 36px; padding: 34px 28px 28px; text-align: center; }
 #homeCard .logo { display: flex; justify-content: center; margin-bottom: 6px; height: 92px; position: relative; }
 #homeCard .logo img { width: 78px; height: 78px; position: absolute; top: 6px; border-radius: 18px; background: #fff; padding: 7px; box-shadow: 0 6px 0 #EBD4DE, 0 12px 20px rgba(120,60,100,.22); }
 #homeCard h1 { font-family: var(--serif); font-size: 44px; margin: 8px 0 4px; letter-spacing: .08em; }
@@ -144,8 +144,20 @@ body.at-home #game { visibility: hidden; }
 .chip.on { background: linear-gradient(135deg, #FFB39A, #FF9EBE); color: #fff; box-shadow: 0 8px 18px -8px rgba(255,110,140,.8), inset 0 1px 0 rgba(255,255,255,.6); }
 .chip.on span { color: rgba(255,255,255,.9); }
 @media (hover: hover) { .chip:hover { transform: scale(1.05); } }
-#homeLevel { font-size: 15px; color: var(--ink-2); margin-bottom: 16px; }
+
 #homeLevel b { font-family: var(--serif); font-size: 46px; color: var(--ink); margin: 0 6px; vertical-align: -6px; }
+.chips.small { flex-wrap: wrap; }
+.chips.small .chip { flex: 1 1 54px; padding: 8px 4px; }
+.chips.small .chip b { font-size: 20px; }
+@media (max-width: 480px) { .chips.small .chip { flex: 1 1 calc(33% - 8px); } }
+.lvpick { display: block; width: 100%; padding: 8px 0 14px; color: var(--ink-2); font-size: 15px; }
+.lvpick .sel { display: inline-block; margin-left: 10px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.7); color: var(--ink); font-size: 13px; font-weight: 600; box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(160,90,130,.12); vertical-align: 4px; }
+.panel.wide { width: min(100%, 520px); }
+.lvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; max-height: min(52vh, 460px); overflow-y: auto; padding: 4px 4px 8px; margin-bottom: 16px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.lvgrid button { height: 52px; border-radius: 16px; background: #F3E9EE; font-family: var(--serif); font-size: 20px; font-weight: 700; position: relative; }
+.lvgrid button.done { background: #FFE3D8; }
+.lvgrid button.done::after { content: "🐾"; position: absolute; right: 3px; top: 1px; font-size: 10px; }
+.lvgrid button.cur { color: #fff; background: linear-gradient(135deg, #FF9B7A, #FF7FA6); }
 .rules { margin-top: 18px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
 
 #toast { position: fixed; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 74px); transform: translateX(-50%); z-index: 15; padding: 10px 18px; border-radius: 999px; background: rgba(255,250,248,.94); box-shadow: 0 8px 24px -8px rgba(120,60,100,.4); font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
@@ -186,12 +198,21 @@ body.at-home #game { visibility: hidden; }
       <button class="chip" data-k="6"><b>6</b><span>挑战</span></button>
       <button class="chip" data-k="5"><b>5</b><span>地狱</span></button>
     </div>
-    <div id="homeLevel">当前<b id="homeLv">1</b>关</div>
+    <p class="label">图案种类</p>
+    <div class="chips small" id="tchips">
+      <button class="chip" data-t="0"><b>自动</b><span>随关卡</span></button>
+      <button class="chip" data-t="8"><b>8</b><span>种</span></button>
+      <button class="chip" data-t="10"><b>10</b><span>种</span></button>
+      <button class="chip" data-t="12"><b>12</b><span>种</span></button>
+      <button class="chip" data-t="14"><b>14</b><span>种</span></button>
+      <button class="chip" data-t="16"><b>16</b><span>种</span></button>
+    </div>
+    <button id="homeLevel" class="lvpick">当前<b id="homeLv">1</b>关<span class="sel">选关 ›</span></button>
     <div class="btns">
       <button class="btn primary" id="playBtn">开始游戏</button>
       <button class="btn" id="restartBtn">从第 1 关重新开始</button>
     </div>
-    <div class="rules">点最上面没被挡住的图块，它会落进底部槽位。<br>同样的三张凑齐就消掉，槽位塞满就输了。<br>每关都保证有解，道具每关各能用一次。</div>
+    <div class="rules">点最上面没被挡住的图块，它会落进底部槽位。<br>同样的三张凑齐就消掉，槽位塞满就输了。<br>每关都保证有解，道具每关各能用一次。<br>种类选“自动”时，第 1 关 6 种，之后每关加 1 种，第 9 关起用满 16 种。</div>
   </div>
 </div>
 
@@ -210,6 +231,7 @@ function load() {
   if (!d || typeof d !== 'object') d = {};
   if (!d.salt) d.salt = Math.floor(Math.random() * 1e9);
   if (!d.K) d.K = 6;
+  if (d.T === undefined) d.T = 0;
   if (!d.lv) d.lv = { 5: 1, 6: 1, 7: 1 };
   if (!d.best) d.best = { 5: 1, 6: 1, 7: 1 };
   return d;
@@ -229,15 +251,17 @@ function rng(seed) {
 function shuffle(a, R) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 /* ---------- level generation ---------- */
-const TYPE_STEPS = [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+const TYPE_STEPS = [6, 8, 9, 10, 11, 12, 13, 14, 15];
+const MAX_LEVEL = 99;
 function params(L, K) {
+  const T = SAVE.T ? SAVE.T : (TYPE_STEPS[L - 1] || ALL_TYPES.length);
   return {
-    types: Math.min(ALL_TYPES.length, TYPE_STEPS[L - 1] || ALL_TYPES.length),
-    groups: L === 1 ? 6 : Math.min(66, 10 + 5 * L),
-    layers: L === 1 ? 2 : Math.min(9, 2 + L),
-    pile: L < 3 ? 0 : Math.min(9, L),
-    cap: L === 1 ? 2 : Math.min(K - 1, 2 + Math.floor(L / 2)),
-    p: L === 1 ? 0.15 : Math.min(0.8, 0.35 + 0.05 * L),
+    types: Math.min(ALL_TYPES.length, T),
+    groups: L === 1 ? 14 : Math.min(66, 20 + 5 * L),
+    layers: L === 1 ? 4 : Math.min(9, 4 + L),
+    pile: L === 1 ? 3 : Math.min(9, L + 3),
+    cap: Math.min(K - 1, 3 + Math.floor(L / 3)),
+    p: Math.min(0.85, 0.5 + 0.05 * L),
   };
 }
 const SHAPES = [
@@ -325,7 +349,7 @@ function assignGroups(order, cap, p, R) {
   return open.length ? null : { g, count: gid };
 }
 function genLevel(L, K) {
-  const R = rng(L * 7919 + K * 104729 + SAVE.salt);
+  const R = rng(L * 7919 + K * 104729 + (SAVE.T || 0) * 31337 + SAVE.salt);
   const P = params(L, K);
   const tiles = buildLayout(L, P, R);
   computeCoverers(tiles);
@@ -359,7 +383,7 @@ function newGame(L, K) {
   for (let i = 0; i < K; i++) { const c = document.createElement('div'); c.className = 'cell'; bar.appendChild(c); }
   $('tempRow').classList.remove('show');
   updateCovered(); layout(true); hud();
-  if (L === 1) toast('点没被挡住的猫猫，凑齐三只一样的就消掉');
+  if (L === 1 && !SAVE.seenTip) { SAVE.seenTip = 1; save(); toast('点没被挡住的猫猫，凑齐三只一样的就消掉'); }
 }
 
 function updateCovered() {
@@ -445,12 +469,12 @@ function onTap(t) {
 
 function checkWin() {
   if (S.tiles.every(t => t.state === 'gone')) {
-    const K = S.K, next = S.L + 1;
+    const K = S.K, next = Math.min(MAX_LEVEL, S.L + 1);
     SAVE.lv[K] = next; SAVE.best[K] = Math.max(SAVE.best[K] || 1, next); save();
     setTimeout(() => modal(`
       <img class="face" src="${IMG['cat-orange']}" alt="">
       <h2>第 ${S.L} 关通过</h2>
-      <p>猫猫们都回家啦。下一关会多几层，也会多几种猫。</p>
+      <p>${S.L >= MAX_LEVEL ? '99 关全部通关，太厉害了！' : '猫猫们都回家啦。'}</p>
       <div class="btns"><button class="btn primary" data-act="next">去第 ${next} 关</button><button class="btn" data-act="home">回首页</button></div>`), 250);
   }
 }
@@ -503,7 +527,7 @@ $('tOut').onclick = useOut; $('tUndo').onclick = useUndo; $('tShuffle').onclick 
 /* ---------- ui ---------- */
 let toastT;
 function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 3200); }
-function modal(html) { $('panel').innerHTML = html; $('modal').classList.add('show'); }
+function modal(html, wide) { $('panel').className = 'panel' + (wide ? ' wide' : ''); $('panel').innerHTML = html; $('modal').classList.add('show'); }
 function closeModal() { $('modal').classList.remove('show'); }
 $('panel').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -518,12 +542,28 @@ function showHome() {
   closeModal();
   stage.innerHTML = ''; S = null;
   $('home').classList.remove('hide'); document.body.classList.add('at-home');
-  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.k === SAVE.K));
+  document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', +c.dataset.k === SAVE.K));
+  document.querySelectorAll('#tchips .chip').forEach(c => c.classList.toggle('on', +c.dataset.t === (SAVE.T || 0)));
   $('homeLv').textContent = SAVE.lv[SAVE.K];
   $('playBtn').textContent = SAVE.lv[SAVE.K] > 1 ? `继续第 ${SAVE.lv[SAVE.K]} 关` : '开始游戏';
   $('restartBtn').style.display = SAVE.lv[SAVE.K] > 1 ? '' : 'none';
 }
 $('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; SAVE.K = +c.dataset.k; save(); showHome(); });
+$('tchips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; SAVE.T = +c.dataset.t; save(); showHome(); });
+$('homeLevel').onclick = () => {
+  const K = SAVE.K, best = SAVE.best[K] || 1, cur = SAVE.lv[K];
+  let h = '';
+  for (let i = 1; i <= MAX_LEVEL; i++) h += `<button data-lv="${i}" class="${i === cur ? 'cur' : i < best ? 'done' : ''}">${i}</button>`;
+  modal(`<h2>选关</h2><p>${K} 格模式，共 ${MAX_LEVEL} 关，每关都能直接进。带 🐾 的是已经通过的。</p>
+    <div class="lvgrid" id="lvgrid">${h}</div>
+    <div class="btns"><button class="btn" data-act="home">关闭</button></div>`, true);
+  $('lvgrid').onclick = ev => {
+    const b = ev.target.closest('[data-lv]'); if (!b) return;
+    SAVE.lv[K] = +b.dataset.lv; save(); closeModal();
+    $('home').classList.add('hide'); document.body.classList.remove('at-home'); newGame(SAVE.lv[K], K);
+  };
+  const c = $('lvgrid').querySelector('.cur'); if (c) c.scrollIntoView({ block: 'center' });
+};
 $('playBtn').onclick = () => { $('home').classList.add('hide'); document.body.classList.remove('at-home'); newGame(SAVE.lv[SAVE.K], SAVE.K); };
 $('restartBtn').onclick = () => {
   modal(`<h2>从头开始？</h2><p>${SAVE.K} 格模式会回到第 1 关，其他模式的进度不受影响。</p>
@@ -545,7 +585,7 @@ window.addEventListener('orientationchange', () => setTimeout(() => layout(true)
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 showHome();
-window.__miao = { genLevel, params, assignGroups, removalOrder, computeCoverers, state: () => S, newGame, onTap };
+window.__miao = { setT: t => { SAVE.T = t; }, genLevel, params, assignGroups, removalOrder, computeCoverers, state: () => S, newGame, onTap };
 </script>
 </body>
 </html>
